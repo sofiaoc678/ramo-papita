@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Para mi novio papita</title>
+<meta name="claude:search" content="Un ramo animado de partículas, con flores rojas y azules envueltas en telarañas. Se forma solo y se puede girar con el dedo. Es un regalo para Paolo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#05060f;color:#fff;font-family:Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+h1{font:400 clamp(2rem,9vw,3.4rem)/1.05 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:18px 12px 0;text-shadow:3px 3px 0 #d7192f,-2px -2px 0 #1d4ed8}
+canvas{flex:1;width:100%;min-height:0;touch-action:none;cursor:grab}
+p{margin:0 20px 8px;min-height:3em;max-width:28em}
+button{font:inherit;color:#fff;background:#d7192f;border:0;border-radius:99px;padding:10px 20px;margin-bottom:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Para mi novio papita</h1>
+<canvas aria-label="Ramo de flores rojas y azules que se puede girar"></canvas>
+<p id="m" aria-live="polite"></p>
+<button id="b">Lanzar la telaraña otra vez</button>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),R=Math.random,T=Math.PI*2;
+let P=[],W,H,S,t0,rot=0,drag=null;
+const add=(X,Y,Z,col,d,s=2)=>P.push({x:X,y:Y,z:Z,col,d,s,a:R()*T,r:200+R()*300});
+const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
+// flores repartidas en una cúpula
+const tonos=[[352,85,46],[222,80,50],[352,85,46],[0,0,92],[222,80,50]];
+for(let i=0;i<19;i++){
+  const q=Math.sqrt((i+.3)/19),g=i*2.39996,cx=Math.cos(g)*q*112,cz=Math.sin(g)*q*112,cy=-55-70*(1-q*q);
+  const [h,s,l]=tonos[i%5],lirio=i%3==0,d=1+i*.11;
+  const n=[cx/170,-1,cz/170],m=Math.hypot(...n);n.forEach((v,k)=>n[k]=v/m);
+  const u=[-n[1],n[0],0],um=Math.hypot(...u);u.forEach((v,k)=>u[k]=v/um);
+  const w=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+  const pt=(rad,an,alt,col,s)=>{const a=Math.cos(an)*rad,b=Math.sin(an)*rad;add(cx+u[0]*a+w[0]*b+n[0]*alt,cy+u[1]*a+w[1]*b+n[1]*alt,cz+u[2]*a+w[2]*b+n[2]*alt,col,d+R()*.6,s)};
+  if(lirio){
+    // seis pétalos en punta, con vena clara y motas
+    for(let k=0;k<6;k++)for(let j=0;j<170;j++){
+      const v=Math.sqrt(R()),e=R()*2-1,ancho=13*Math.sin(Math.PI*Math.min(v*.92+.04,1));
+      const rad=v*52,an=k*T/6+i+e*ancho/Math.max(rad,8);
+      const luz=Math.abs(e)<.1?l+30:Math.abs(e)>.82?l+18:l-12+v*24+(k%2)*5;
+      pt(rad,an,Math.sin(v*2.4)*24-v*8+e*e*6,R()<.04&&v<.6?hsl(h,70,18):hsl(h,s,Math.min(luz,96)),2.3);
+    }
+  }else{
+    // rosa: pétalos curvos en cinco capas
+    for(let cap=0;cap<5;cap++){const np=3+(cap>2?2:0),rb=5+cap*6.5;
+      for(let k=0;k<np;k++)for(let j=0;j<90;j++){
+        const e=R()*2-1,v=Math.sqrt(R()),an=k*T/np+cap*1.3+i+e*T/np*.62;
+        const borde=v*(1-.3*e*e);
+        pt(rb*(.45+.6*borde),an,26-cap*5+borde*13,hsl(h,s,Math.min(l-22+borde*34+(k%2)*4,96)),2.3);
+      }
+    }
+  }
+  if(lirio)for(let j=0;j<24;j++)pt(j%4*3,j*T/6,20+j%4*6,'#ffd23f',2.4);
+}
+// hojas alrededor de las flores
+for(let i=0;i<14;i++){const a=i*T/14;
+  for(let j=0;j<150;j++){const v=R(),e=R()*2-1,w=Math.sin(Math.PI*v)*15,r=96+v*52;
+    add(Math.cos(a)*r-Math.sin(a)*e*w,-48-v*34+Math.abs(e)*8,Math.sin(a)*r+Math.cos(a)*e*w,hsl(140,48,Math.abs(e)<.1?48:17+v*18),.6+R(),2.4)}}
+// envoltura azul noche con telaraña
+for(let j=0;j<3400;j++){
+  const v=R(),an=R()*T,web=j%2==0;
+  let vv=v,aa=an;
+  if(web){ if(j%4==0)aa=Math.floor(R()*14)*T/14; else vv=(Math.floor(R()*7)+1)/7-.045*Math.sin((an*14/T%1)*Math.PI); }
+  const rad=18+vv*118;
+  add(Math.cos(aa)*rad,120-vv*180,Math.sin(aa)*rad,web?'#e8eefc':hsl(225,70,14+R()*12),R()*1.2,web?1.7:3);
+}
+// lazo rojo y tallos
+for(let j=0;j<700;j++){const a=R()*T,k=j%2?1:-1;
+  if(j<400)add(k*(22+Math.cos(a)*22),120+Math.sin(a)*11+R()*4,24,'#e11d36',.6+R());
+  else add((R()-.5)*30,125+R()*55,(R()-.5)*30,hsl(130,45,20+R()*15),R());}
+function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);S=Math.min(W/320,H/385)}
+function web(ox,oy,sx,p){x.strokeStyle='#ffffff30';x.lineWidth=1;x.beginPath();
+  for(let i=0;i<6;i++){const a=i*Math.PI/10;x.moveTo(ox,oy);x.lineTo(ox+sx*Math.cos(a)*130*p,oy+Math.sin(a)*130*p)}
+  for(let r=25;r<130*p;r+=22)for(let i=0;i<5;i++){const a=i*Math.PI/10,b=a+Math.PI/10,m=a+Math.PI/20;
+    x.moveTo(ox+sx*Math.cos(a)*r,oy+Math.sin(a)*r);x.quadraticCurveTo(ox+sx*Math.cos(m)*r*.86,oy+Math.sin(m)*r*.86,ox+sx*Math.cos(b)*r,oy+Math.sin(b)*r)}
+  x.stroke()}
+const msg='Te amo muito muito mi Papotom, mi héroe favorito';
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  t0??=now;const t=(now-t0)/1000+(quieto?20:0);
+  x.clearRect(0,0,W,H);
+  const p=Math.min(t/1.5,1);web(0,0,1,p);web(W,0,-1,p);
+  if(!drag&&!quieto)rot+=.006;
+  const cs=Math.cos(rot),sn=Math.sin(rot),out=[];
+  for(const o of P){
+    const k=Math.min(Math.max((t-o.d)/1.3,0),1);if(!k)continue;
+    const e=1-(1-k)**3,f=(1-e)*o.r,an=o.a+e*4;
+    const X=o.x+Math.cos(an)*f,Y=o.y+Math.sin(an)*f,Z=o.z*cs+o.x*sn,xx=o.x*cs-o.z*sn+(X-o.x);
+    const yy=Y+Z*.22,s=600/(600-Z);
+    out.push([Z,W/2+xx*s*S,H/2+(yy-10)*s*S,o.s*s*S*1.35,o.col]);
+  }
+  out.sort((a,b)=>a[0]-b[0]);
+  for(const [,a,b,s,col] of out){x.fillStyle=col;x.fillRect(a,b,s,s)}
+  // mariposa
+  const bx=W/2+Math.cos(t*.9)*130*S,by=H/2-(110+Math.sin(t*1.7)*40)*S,al=.35+Math.abs(Math.sin(t*9))*.65;
+  for(const k of[-1,1]){x.fillStyle='#38bdf8';x.beginPath();x.ellipse(bx+k*9*al,by-4,10*al,9,k*.5,0,T);x.ellipse(bx+k*7*al,by+7,7*al,6,-k*.5,0,T);x.fill()}
+  // arañita colgando
+  const sy=Math.min(t*40,H*.22)+Math.sin(t*2)*6,sx=W*.86;
+  x.strokeStyle='#ffffff80';x.beginPath();x.moveTo(sx,0);x.lineTo(sx,sy);
+  for(let i=0;i<8;i++){const k=i<4?-1:1,j=i%4;x.moveTo(sx,sy+6);x.quadraticCurveTo(sx+k*10,sy+j*4-6,sx+k*13,sy+j*6)}
+  x.stroke();x.fillStyle='#e11d36';x.beginPath();x.arc(sx,sy+7,5,0,T);x.fill();
+  const txt=msg.slice(0,Math.max(0,(t-4)*24|0)),el=document.getElementById('m');
+  if(el.textContent!==txt)el.textContent=txt;
+  requestAnimationFrame(frame)}
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag!==null){rot+=(e.clientX-drag)*.01;drag=e.clientX}};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+document.getElementById('b').onclick=()=>t0=undefined;
+addEventListener('resize',size);size();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
